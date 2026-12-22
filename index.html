@@ -1,1 +1,484 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WireGuard4582</title>
+  <style>
+    :root {
+      --bg: #090b12;
+      --surface: #14121d;
+      --surface-2: #221d30;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #ec4899;
+      --accent-2: #eab308;
+      --accent-text: #090b12;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(236, 72, 153, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(234, 179, 8, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    h1, h2, h3, p { margin: 0; }
+    small, .muted { color: var(--muted); }
+    button {
+      font: inherit;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary, button.on {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: var(--accent-text);
+      border: none;
+      font-weight: 700;
+    }
+    button.sm { padding: 6px 10px; font-size: 13px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+    .box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .hide { display: none !important; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0; }
+    #bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 999;
+      display: none;
+    }
 
+    /* صفحه ساب شبیه عکس */
+    .sub-wrap { max-width: 460px; margin: 16px auto; }
+    .sub-top {
+      background: linear-gradient(145deg, #1b1424, #10131f);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .srv-card {
+      background: linear-gradient(160deg, rgba(34, 29, 48, 0.95), rgba(14, 15, 24, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+    }
+    .srv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .flag { width: 64px; height: 42px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .dl-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      background: linear-gradient(90deg, #ec4899, #eab308);
+    }
+    .state-box {
+      max-width: 420px;
+      margin: 70px auto;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="adminView">
+      <div class="card row between">
+        <div>
+          <h1>WireGuard4582</h1>
+          <small>پنل مدیریت کانفیگ و لینک ساب</small>
+        </div>
+        <div class="row">
+          <button id="tDash" class="primary" onclick="goTab('dash')">داشبورد</button>
+          <button id="tForm" onclick="goTab('form')">ساخت / ویرایش</button>
+          <button id="tTheme" onclick="goTab('theme')">تم پنل</button>
+        </div>
+      </div>
+
+      <div class="card grid" id="statsBox"></div>
+
+      <div id="secDash" class="card">
+        <div class="row between" style="margin-bottom:10px;">
+          <h3>کانفیگ‌ها</h3>
+          <select id="fltStatus" onchange="drawDash()" style="width:140px;">
+            <option value="all">همه</option>
+            <option value="active">فعال</option>
+            <option value="disabled">غیرفعال</option>
+            <option value="deleted">حذف‌شده</option>
+          </select>
+        </div>
+        <div id="listBox"></div>
+      </div>
+
+      <div id="secForm" class="card hide">
+        <h3 id="formTitle" style="margin-bottom:10px;">ساخت کانفیگ جدید</h3>
+        <input type="hidden" id="editId" />
+        <div class="grid">
+          <div><small>اسم کانفیگ</small><input id="fName" placeholder="مثلاً 12345678" /></div>
+          <div><small>حجم (GB)</small><input id="fGb" type="number" value="11" /></div>
+          <div><small>مدت (روز)</small><input id="fDays" type="number" value="17" /></div>
+          <div><small>کاربر</small><input id="fUsers" type="number" value="1" /></div>
+          <div>
+            <small>سیم‌کارت</small>
+            <select id="fSim">
+              <option>همراه اول</option>
+              <option>ایرانسل</option>
+              <option>رایتل</option>
+              <option>همه سیم‌کارت‌ها</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="box" style="margin-top:12px;">
+          <div class="row between">
+            <small>انتخاب سرورها</small>
+            <div class="row">
+              <button class="sm" onclick="setServers(true)">انتخاب همه</button>
+              <button class="sm" onclick="setServers(false)">لغو همه</button>
+            </div>
+          </div>
+          <div id="srvSelect" class="row" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="saveCfg()">ذخیره کانفیگ</button>
+          <button onclick="clearForm()">پاک کردن</button>
+        </div>
+      </div>
+
+      <div id="secTheme" class="card hide">
+        <h3 style="margin-bottom:10px;">تغییر رنگ کل پنل</h3>
+        <div id="swatches" class="row" style="margin-bottom:12px;"></div>
+        <div class="grid">
+          <div><small>رنگ اصلی</small><input id="cAccent" type="color" value="#ec4899" oninput="applyPalette()" style="height:42px;padding:2px;" /></div>
+          <div><small>رنگ دوم</small><input id="cAccent2" type="color" value="#eab308" oninput="applyPalette()" style="height:42px;padding:2px;" /></div>
+          <div><small>پس‌زمینه</small><input id="cBg" type="color" value="#090b12" oninput="applyPalette()" style="height:42px;padding:2px;" /></div>
+          <div><small>کارت‌ها</small><input id="cSurf" type="color" value="#14121d" oninput="applyPalette()" style="height:42px;padding:2px;" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="subView" class="hide"></div>
+  </div>
+  <div id="bar"></div>
+
+  <script>
+    var SERVERS = ["ترکیه", "آلمان", "ایران", "امارات", "فنلاند", "آمریکا"];
+    var PRESETS = [
+      ["#ec4899", "#eab308", "#090b12", "#14121d"],
+      ["#0ea5e9", "#22c55e", "#071326", "#0d2240"],
+      ["#22c55e", "#14b8a6", "#051910", "#0b2e1d"],
+      ["#a855f7", "#ec4899", "#140826", "#241042"],
+      ["#ef4444", "#f97316", "#24070c", "#3d0d16"],
+      ["#3b82f6", "#60a5fa", "#dbeafe", "#eff6ff"]
+    ];
+    var DB = [
+      { id: "wg-1", name: "12345678-1", gb: 11, days: 17, users: 1, sim: "همراه اول", servers: ["ایران", "آلمان", "ترکیه"], status: "active" }
+    ];
+    var MEM_DB = null;
+    var SEL = {};
+    var CUR_SUB = null;
+    var barTimer = null;
+
+    function byId(id) { return document.getElementById(id); }
+
+    function notify(msg) {
+      var b = byId("bar");
+      b.textContent = msg;
+      b.style.display = "block";
+      clearTimeout(barTimer);
+      barTimer = setTimeout(function () { b.style.display = "none"; }, 2000);
+    }
+
+    function loadDB() {
+      if (MEM_DB) return MEM_DB;
+      try {
+        var raw = localStorage.getItem("wg4582_v6");
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (arr && arr.length !== undefined) { MEM_DB = arr; return MEM_DB; }
+        }
+      } catch (e) {}
+      MEM_DB = DB.slice();
+      return MEM_DB;
+    }
+
+    function saveDB(arr) {
+      MEM_DB = arr;
+      try { localStorage.setItem("wg4582_v6", JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function flagSvg(country) {
+      if (country === "ایران") return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height=".67" fill="#239f40"/><rect y=".67" width="3" height=".66" fill="#fff"/><rect y="1.33" width="3" height=".67" fill="#da0000"/></svg>';
+      if (country === "آلمان") return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height=".67" fill="#000"/><rect y=".67" width="3" height=".66" fill="#dd0000"/><rect y="1.33" width="3" height=".67" fill="#ffce00"/></svg>';
+      if (country === "ترکیه") return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#e30a17"/><circle cx="1.15" cy="1" r=".42" fill="#fff"/><circle cx="1.28" cy="1" r=".33" fill="#e30a17"/></svg>';
+      if (country === "امارات") return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height=".67" fill="#00732f"/><rect y=".67" width="3" height=".66" fill="#fff"/><rect y="1.33" width="3" height=".67" fill="#000"/><rect width=".8" height="2" fill="#f00"/></svg>';
+      if (country === "فنلاند") return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#fff"/><rect y=".75" width="3" height=".5" fill="#003580"/><rect x=".8" width=".5" height="2" fill="#003580"/></svg>';
+      return '<svg viewBox="0 0 3 2" width="100%" height="100%"><rect width="3" height="2" fill="#b22234"/><rect y=".4" width="3" height=".4" fill="#fff"/><rect y="1.2" width="3" height=".4" fill="#fff"/><rect width="1.2" height="1.1" fill="#3c3b6e"/></svg>';
+    }
+
+    function goTab(name) {
+      CUR_SUB = null;
+      byId("subView").className = "hide";
+      byId("adminView").className = "";
+      byId("secDash").className = name === "dash" ? "card" : "card hide";
+      byId("secForm").className = name === "form" ? "card" : "card hide";
+      byId("secTheme").className = name === "theme" ? "card" : "card hide";
+      byId("tDash").className = name === "dash" ? "primary" : "";
+      byId("tForm").className = name === "form" ? "primary" : "";
+      byId("tTheme").className = name === "theme" ? "primary" : "";
+      if (name === "dash") drawDash();
+    }
+
+    function drawSrvSelect() {
+      var h = "";
+      for (var i = 0; i < SERVERS.length; i++) {
+        var s = SERVERS[i];
+        var on = SEL[s] ? "on" : "";
+        h += '<button class="' + on + '" onclick="toggleSrv(' + i + ')">' + (SEL[s] ? "☑ " : "☐ ") + s + '</button>';
+      }
+      byId("srvSelect").innerHTML = h;
+    }
+
+    function toggleSrv(i) { SEL[SERVERS[i]] = !SEL[SERVERS[i]]; drawSrvSelect(); }
+    function setServers(val) { SEL = {}; for (var i = 0; i < SERVERS.length; i++) if (val) SEL[SERVERS[i]] = true; drawSrvSelect(); }
+
+    function clearForm() {
+      byId("editId").value = "";
+      byId("formTitle").textContent = "ساخت کانفیگ جدید";
+      byId("fName").value = "";
+      byId("fGb").value = "11";
+      byId("fDays").value = "17";
+      byId("fUsers").value = "1";
+      byId("fSim").value = "همراه اول";
+      SEL = {};
+      drawSrvSelect();
+    }
+
+    function saveCfg() {
+      var name = (byId("fName").value || "").replace(/^\s+|\s+$/g, "");
+      if (!name) return notify("اسم کانفیگ را وارد کن");
+      var list = [];
+      for (var i = 0; i < SERVERS.length; i++) if (SEL[SERVERS[i]]) list.push(SERVERS[i]);
+      var db = loadDB();
+      var editId = byId("editId").value;
+      var data = {
+        name: name,
+        gb: byId("fGb").value || "11",
+        days: byId("fDays").value || "17",
+        users: byId("fUsers").value || "1",
+        sim: byId("fSim").value,
+        servers: list
+      };
+      if (editId) {
+        for (var j = 0; j < db.length; j++) {
+          if (db[j].id === editId) {
+            data.id = editId;
+            data.status = db[j].status;
+            db[j] = data;
+          }
+        }
+        notify("کانفیگ ویرایش شد");
+      } else {
+        data.id = "wg-" + new Date().getTime();
+        data.status = "active";
+        db.unshift(data);
+        notify("کانفیگ ساخته شد");
+      }
+      saveDB(db);
+      clearForm();
+      goTab("dash");
+    }
+
+    function copyStr(txt, label) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+      } catch (e) {}
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      notify(label + " کپی شد");
+    }
+
+    function crc32(bytes) {
+      var c = 0xFFFFFFFF;
+      for (var i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function makeZip(files) {
+      var enc = new TextEncoder(), parts = [], cent = [], off = 0;
+      for (var i = 0; i < files.length; i++) {
+        var nb = enc.encode(files[i].name), db = enc.encode(files[i].body), crc = crc32(db), len = db.length;
+        var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, len, true); lv.setUint32(22, len, true); lv.setUint16(26, nb.length, true);
+        lh.set(nb, 30);
+        var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, len, true); cv.setUint32(24, len, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true);
+        ch.set(nb, 46);
+        parts.push(lh, db); cent.push(ch); off += lh.length + db.length;
+      }
+      var cSize = 0; for (var j = 0; j < cent.length; j++) cSize += cent[j].length;
+      var end = new Uint8Array(22), ev = new DataView(end.buffer);
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cSize, true); ev.setUint32(16, off, true);
+      return new Blob(parts.concat(cent).concat([end]), { type: "application/zip" });
+    }
+
+    function saveBlob(blob, filename) {
+      try {
+        var u = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = u; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 700);
+        notify("دانلود " + filename);
+      } catch (e) { notify("دانلود در این محیط مسدود است"); }
+    }
+
+    function confBody(cfg, srv) {
+      return "# WireGuard4582\n# Name: " + cfg.name + "\n# Server: " + srv + "\n# GB: " + cfg.gb + " | Days: " + cfg.days + " | Users: " + cfg.users + " | SIM: " + cfg.sim + "\n";
+    }
+
+    function dlServer(cfgId, srv) {
+      var db = loadDB(), c = null;
+      for (var i = 0; i < db.length; i++) if (db[i].id === cfgId) c = db[i];
+      if (!c) return;
+      saveBlob(new Blob([confBody(c, srv)], { type: "text/plain;charset=utf-8" }), c.name + "-" + srv + ".conf");
+    }
+
+    function dlZip(cfgId) {
+      var db = loadDB(), c = null;
+      for (var i = 0; i < db.length; i++) if (db[i].id === cfgId) c = db[i];
+      if (!c) return;
+      var files = [];
+      for (var j = 0; j < c.servers.length; j++) files.push({ name: c.name + "-" + c.servers[j] + ".conf", body: confBody(c, c.servers[j]) });
+      saveBlob(makeZip(files), c.name + ".zip");
+    }
+
+    function subUrl(id) { return location.href.split("#")[0] + "#sub=" + id; }
+
+    function openSub(id) {
+      CUR_SUB = id;
+      byId("adminView").className = "hide";
+      var sv = byId("subView");
+      sv.className = "sub-wrap";
+      var db = loadDB(), c = null;
+      for (var i = 0; i < db.length; i++) if (db[i].id === id) c = db[i];
+
+      if (!c || c.status === "deleted") {
+        sv.innerHTML = '<div class="state-box"><h2 style="color:#f87171">این کانفیگ حذف شده است</h2><p class="muted" style="margin-top:8px">WireGuard4582</p></div>';
+        return;
+      }
+      if (c.status === "disabled") {
+        sv.innerHTML = '<div class="state-box"><h2 style="color:#fbbf24">این کانفیگ غیرفعال است</h2><p class="muted" style="margin-top:8px">WireGuard4582</p></div>';
+        return;
+      }
+
+      var h = '<div class="sub-top">' +
+        '<small style="color:var(--accent);font-weight:700;">WIREGUARD4582</small>' +
+        '<h2 style="margin:4px 0;">' + c.name + '</h2>' +
+        '<div class="muted" style="font-size:13px;">کاربر: ' + c.users + ' | سیم‌کارت: ' + c.sim + '</div>' +
+        '<div class="row" style="justify-content:center;margin-top:12px;">' +
+        '<button class="sm" onclick="copyStr(subUrl(\'' + c.id + '\'),\'لینک ساب\')">کپی لینک ساب</button>' +
+        (c.servers.length > 1 ? '<button class="sm primary" onclick="dlZip(\'' + c.id + '\')">دانلود همه (ZIP)</button>' : '') +
+        '</div></div>';
+
+      for (var s = 0; s < c.servers.length; s++) {
+        var srv = c.servers[s];
+        h += '<div class="srv-card"><div class="srv-head"><div>' +
+          '<h2 style="font-size:22px;">' + srv + '</h2>' +
+          '<div class="muted" style="margin-top:6px;">' + c.gb + ' GB • ' + c.days + ' روز باقی‌مانده</div>' +
+          '</div><div class="flag">' + flagSvg(srv) + '</div></div>' +
+          '<button class="dl-btn" onclick="dlServer(\'' + c.id + '\',\'' + srv + '\')">↓ دانلود ' + srv + '</button></div>';
+      }
+      sv.innerHTML = h;
+    }
+
+    function drawDash() {
+      var db = loadDB(), tot = db.length, act = 0, dis = 0, del = 0;
+      for (var i = 0; i < db.length; i++) {
+        if (db[i].status === "active") act++;
+        else if (db[i].status === "disabled") dis++;
+        else del++;
+      }
+      byId("statsBox").innerHTML =
+        '<div class="box"><small>کل</small><div style="font-size:20px;font-weight:700">' + tot + '</div></div>' +
+        '<div class="box"><small>فعال</small><div style="font-size:20px;font-weight:700">' + act + '</div></div>' +
+        '<div class="box"><small>غیرفعال</small><div style="font-size:20px;font-weight:700">' + dis + '</div></div>' +
+        '<div class="box"><small>حذف‌شده</small><div style="font-size:20px;font-weight:700">' + del + '</div></div>';
+
+      var f = byId("fltStatus").value, h = "";
+      for (var j = 0; j < db.length; j++) {
+        var c = db[j];
+        if (f !== "all" && c.status !== f) continue;
+        var st = c.status === "active" ? "فعال" : (c.status === "disabled" ? "غیرفعال" : "حذف‌شده");
+        h += '<div class="box" style="margin-bottom:10px;">' +
+          '<div class="row between"><b>' + c.name + '</b><span>' + st + '</span></div>' +
+          '<div class="muted" style="font-size:13px;margin:6px 0;">' + c.gb + ' GB | ' + c.days + ' روز | ' + c.users + ' کاربر | ' + c.sim + ' | سرورها: ' + (c.servers.join("، ") || "ندارد") + '</div>' +
+          '<div class="row">' +
+          '<button class="sm primary" on
